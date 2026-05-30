@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CROSSVAULT — cross-game trade ads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Sora:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0d10;--panel:#15171c;--panel-2:#1b1e25;--line:#262a33;--line-soft:#1f232b;
+  --text:#eef0f4;--muted:#8b909c;--muted-2:#5f6470;--accent:#c6f432;--accent-ink:#0c0d10;
+  --robux:#00c46a;--rlcredits:#3a9bff;--csskins:#f4a623;--vbucks:#a081ff;--danger:#ff5d5d;
+  --good:#4fd07a;--radius:14px;--shadow:0 18px 50px -20px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Sora',system-ui,sans-serif;background:var(--bg);color:var(--text);
+  -webkit-font-smoothing:antialiased;line-height:1.5;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(60% 50% at 12% 0%, rgba(0,196,106,.10), transparent 70%),
+  radial-gradient(55% 45% at 92% 8%, rgba(160,129,255,.10), transparent 70%),
+  radial-gradient(70% 60% at 50% 110%, rgba(58,155,255,.08), transparent 70%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.4;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.hidden{display:none!important}
+
+/* ---- buttons ---- */
+.btn{font-family:'Sora';font-weight:600;font-size:14px;border:none;border-radius:10px;padding:11px 18px;
+  cursor:pointer;transition:.18s ease;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted-2)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.btn-block{width:100%}
+
+/* ---- header ---- */
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);
+  background:rgba(12,13,16,.72);border-bottom:1px solid var(--line-soft)}
+.bar{display:flex;align-items:center;gap:18px;height:70px}
+.logo{display:flex;align-items:center;gap:11px;font-family:'Bricolage Grotesque';font-weight:800;
+  font-size:23px;letter-spacing:-.02em;cursor:pointer}
+.logo .mark{width:30px;height:30px;border-radius:8px;background:var(--accent);display:grid;place-items:center;
+  color:var(--accent-ink);font-size:17px;transform:rotate(-6deg);position:relative}
+.logo .mark::after{content:"";position:absolute;inset:-4px;border:1px solid var(--accent);border-radius:11px;opacity:.4}
+.logo span{color:var(--accent)}
+.logo small{display:block;font-family:'Sora';font-weight:400;font-size:10.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--muted-2);margin-top:-3px}
+.bar .spacer{flex:1}
+.userchip{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);
+  border-radius:99px;padding:5px 14px 5px 6px;cursor:pointer;transition:.16s}
+.userchip:hover{border-color:var(--muted-2)}
+.userchip .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;
+  font-size:12px;font-family:'Bricolage Grotesque';color:var(--accent-ink)}
+.userchip b{font-size:13.5px;font-weight:600}
+
+/* ---- auth ---- */
+.authView{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr}
+@media(max-width:880px){.authView{grid-template-columns:1fr}.auth-brand{display:none!important}}
+.auth-brand{padding:54px 56px;display:flex;flex-direction:column;justify-content:space-between;
+  border-right:1px solid var(--line-soft);position:relative;overflow:hidden}
+.auth-brand .logo{font-size:26px}
+.auth-brand h1{font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(32px,4vw,50px);
+  line-height:1;letter-spacing:-.03em;margin-top:auto}
+.auth-brand h1 em{font-style:normal;color:var(--accent)}
+.auth-brand .lede{color:var(--muted);max-width:42ch;margin-top:18px;font-size:15px}
+.deco{display:flex;gap:12px;margin-top:34px}
+.deco .gcard{flex:1;border:1px solid var(--line);border-radius:13px;padding:14px;background:var(--panel);
+  display:flex;flex-direction:column;gap:10px}
+.deco .gcard small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2)}
+.auth-brand .ethos{color:var(--muted-2);font-size:12px;margin-top:34px;border-top:1px solid var(--line-soft);
+  padding-top:18px;line-height:1.6}
+.auth-formwrap{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.auth-card{width:100%;max-width:400px}
+.auth-card .h{font-family:'Bricolage Grotesque';font-weight:800;font-size:28px;letter-spacing:-.02em}
+.auth-card .sub{color:var(--muted);font-size:13px;margin:4px 0 24px}
+.auth-tabs{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:4px;margin-bottom:22px}
+.auth-tabs button{flex:1;background:transparent;border:none;color:var(--muted);font-family:'Sora';font-weight:600;
+  font-size:14px;padding:9px;border-radius:8px;cursor:pointer;transition:.16s}
+.auth-tabs button.on{background:var(--accent);color:var(--accent-ink)}
+.fld{margin-bottom:15px}
+.fld label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);margin-bottom:8px}
+input.txt,textarea.txt{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);font-family:'Sora';font-size:14px;padding:12px 13px;outline:none;transition:.16s}
+input.txt:focus,textarea.txt:focus{border-color:var(--muted-2)}
+textarea.txt{resize:vertical;min-height:70px}
+.formerr{color:var(--danger);font-size:12.5px;margin:2px 0 14px;display:none}
+.hint{font-size:12px;color:var(--muted-2);text-align:center;margin-top:16px;line-height:1.6}
+.hint code{font-family:'JetBrains Mono';color:var(--accent);background:rgba(198,244,50,.08);
+  padding:1px 6px;border-radius:5px}
+.guestlink{display:block;width:100%;text-align:center;background:none;border:none;color:var(--muted);
+  font-family:'Sora';font-size:13px;cursor:pointer;margin-top:18px;padding:8px}
+.guestlink:hover{color:var(--text)}
+.ordiv{display:flex;align-items:center;gap:12px;color:var(--muted-2);font-size:12px;margin:20px 0 16px;text-transform:uppercase;letter-spacing:.12em}
+.ordiv::before,.ordiv::after{content:"";height:1px;background:var(--line);flex:1}
+#gbtnWrap{display:flex;flex-direction:column;align-items:center;gap:10px;min-height:44px}
+#gbtn{display:flex;justify-content:center;width:100%}
+.gnote{font-size:11.5px;color:var(--muted-2);text-align:center;line-height:1.5;max-width:46ch}
+.gnote code{font-family:'JetBrains Mono';color:var(--accent);background:rgba(198,244,50,.08);padding:1px 5px;border-radius:5px}
+.gfb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:#1f1f1f;
+  border:1px solid var(--line);border-radius:10px;font-family:'Sora';font-weight:600;font-size:14px;padding:11px;cursor:pointer;transition:.16s;opacity:.92}
+.gfb:hover{opacity:1}
+.gfb svg{width:18px;height:18px}
+
+/* ---- hero / board ---- */
+.hero{padding:48px 0 24px}
+.hero h1{font-family:'Bricolage Grotesque';font-weight:800;font-size:clamp(32px,6vw,56px);
+  line-height:.98;letter-spacing:-.03em;max-width:14ch}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--muted);max-width:54ch;margin-top:16px;font-size:16px}
+.stats{display:flex;gap:34px;margin-top:28px;flex-wrap:wrap}
+.stat .n{font-family:'JetBrains Mono';font-weight:700;font-size:26px}
+.stat .l{font-size:12px;color:var(--muted-2);text-transform:uppercase;letter-spacing:.1em}
+.warn{display:flex;gap:14px;align-items:flex-start;border:1px solid rgba(255,93,93,.28);
+  background:linear-gradient(180deg,rgba(255,93,93,.08),rgba(255,93,93,.03));border-radius:var(--radius);
+  padding:16px 18px;margin:6px 0 30px}
+.warn .ico{flex:none;width:34px;height:34px;border-radius:9px;background:rgba(255,93,93,.14);
+  display:grid;place-items:center;color:var(--danger);font-weight:700;font-size:18px}
+.warn b{color:#ffb3b3}.warn p{font-size:13px;color:#d9b6b6;margin:2px 0 0;line-height:1.5}
+.controls{display:flex;flex-direction:column;gap:16px;margin-bottom:26px}
+.searchrow{display:flex;gap:12px;flex-wrap:wrap}
+.search{flex:1;min-width:240px;position:relative}
+.search input{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+  color:var(--text);font-family:'Sora';font-size:14px;padding:13px 14px 13px 42px;outline:none;transition:.18s}
+.search input:focus{border-color:var(--muted-2)}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);opacity:.5}
+.sortsel{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:11px;
+  padding:0 14px;font-family:'Sora';font-size:14px;cursor:pointer;outline:none}
+.filtergrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.filtergrid{grid-template-columns:1fr}}
+.filterbox{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:14px 16px}
+.filterbox .head{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);margin-bottom:11px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-family:'Sora';font-weight:500;font-size:13px;border:1px solid var(--line);background:transparent;
+  color:var(--muted);border-radius:99px;padding:7px 13px;cursor:pointer;transition:.16s;display:flex;align-items:center;gap:7px}
+.chip:hover{color:var(--text)}.chip .dot{width:8px;height:8px;border-radius:50%}
+.chip.on{color:var(--text);border-color:transparent}
+
+/* ---- cards ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;padding-bottom:80px}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line-soft);
+  border-radius:var(--radius);padding:18px;position:relative;overflow:hidden;
+  animation:rise .5s cubic-bezier(.2,.7,.2,1) both;transition:.2s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--line);box-shadow:var(--shadow)}
+.card::before{content:"";position:absolute;left:0;top:0;height:100%;width:3px;background:var(--c,var(--accent));opacity:.8}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.trade{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:10px;margin-bottom:16px}
+.leg{background:rgba(255,255,255,.02);border:1px solid var(--line-soft);border-radius:11px;padding:12px}
+.leg .tag{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);margin-bottom:8px}
+.cur{display:flex;align-items:center;gap:9px}
+.glyph{width:30px;height:30px;border-radius:8px;flex:none;display:grid;place-items:center;
+  font-family:'JetBrains Mono';font-weight:700;font-size:12px}
+.cur .meta b{display:block;font-size:13.5px;font-weight:600;line-height:1.2}
+.cur .meta small{font-size:10.5px;color:var(--muted-2)}
+.amt{font-family:'JetBrains Mono';font-weight:700;font-size:18px;margin-top:10px;word-break:break-word}
+.arrow{display:grid;place-items:center;color:var(--muted-2)}.arrow svg{width:22px;height:22px}
+.cardfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;border-top:1px solid var(--line-soft)}
+.trader{display:flex;align-items:center;gap:9px;min-width:0;cursor:pointer;border-radius:9px;padding:3px;margin:-3px;transition:.16s}
+.trader:hover{background:rgba(255,255,255,.03)}
+.av{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;
+  font-weight:700;font-size:13px;font-family:'Bricolage Grotesque';color:var(--accent-ink)}
+.trader .info{min-width:0}
+.trader .info b{font-size:13px;display:flex;align-items:center;gap:5px}
+.verified{color:var(--rlcredits)}
+.trader .info small{font-size:11px;color:var(--muted-2)}
+.note{font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.02);border-radius:9px;
+  padding:9px 11px;margin-bottom:14px;border:1px dashed var(--line)}
+.foot-actions{display:flex;gap:7px}
+.iconbtn{background:transparent;border:1px solid var(--line);color:var(--muted-2);border-radius:9px;
+  width:34px;height:34px;cursor:pointer;display:grid;place-items:center;transition:.16s}
+.iconbtn:hover{color:var(--danger);border-color:rgba(255,93,93,.4)}
+.contact{background:rgba(198,244,50,.10);border:1px solid rgba(198,244,50,.3);color:var(--accent);
+  border-radius:9px;padding:0 14px;height:34px;font-family:'Sora';font-weight:600;font-size:13px;cursor:pointer;transition:.16s}
+.contact:hover{background:rgba(198,244,50,.18)}
+.pill{font-size:11px;font-family:'JetBrains Mono';font-weight:700;padding:4px 9px;border-radius:99px}
+.empty{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--muted-2)}
+.empty b{display:block;font-family:'Bricolage Grotesque';font-size:20px;color:var(--muted);margin-bottom:6px}
+
+/* ---- profile ---- */
+.backlink{background:none;border:none;color:var(--muted);font-family:'Sora';font-size:13.5px;
+  cursor:pointer;padding:24px 0 6px;display:flex;align-items:center;gap:7px}
+.backlink:hover{color:var(--text)}
+.pf-band{display:flex;gap:22px;align-items:flex-start;background:linear-gradient(180deg,var(--panel),var(--panel-2));
+  border:1px solid var(--line-soft);border-radius:18px;padding:24px;flex-wrap:wrap}
+.pf-av{width:84px;height:84px;border-radius:20px;flex:none;display:grid;place-items:center;
+  font-family:'Bricolage Grotesque';font-weight:800;font-size:36px;color:var(--accent-ink)}
+.pf-id{flex:1;min-width:200px}
+.pf-id h2{font-family:'Bricolage Grotesque';font-weight:800;font-size:26px;letter-spacing:-.02em;
+  display:flex;align-items:center;gap:9px}
+.pf-id .handle{color:var(--muted-2);font-family:'JetBrains Mono';font-size:13px;margin-top:1px}
+.pf-id .bio{color:var(--muted);font-size:14px;margin-top:11px;max-width:60ch}
+.pf-actions{display:flex;gap:9px;flex-wrap:wrap}
+.repbadge{display:inline-flex;align-items:center;gap:6px;background:rgba(79,208,122,.1);
+  border:1px solid rgba(79,208,122,.3);color:var(--good);font-size:12px;font-weight:600;
+  padding:4px 10px;border-radius:99px;font-family:'JetBrains Mono'}
+.pf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+@media(max-width:640px){.pf-stats{grid-template-columns:repeat(2,1fr)}}
+.tile{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);padding:16px}
+.tile .n{font-family:'JetBrains Mono';font-weight:700;font-size:24px}
+.tile .l{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);margin-top:3px}
+.pf-tabs{display:flex;gap:6px;border-bottom:1px solid var(--line-soft);margin-bottom:22px}
+.pf-tabs button{background:none;border:none;color:var(--muted);font-family:'Sora';font-weight:600;font-size:14px;
+  padding:12px 16px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:.16s}
+.pf-tabs button:hover{color:var(--text)}
+.pf-tabs button.on{color:var(--accent);border-color:var(--accent)}
+.histrow{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line-soft);
+  border-radius:12px;padding:14px 16px;margin-bottom:10px;flex-wrap:wrap}
+.histrow .who{display:flex;align-items:center;gap:9px;min-width:160px;cursor:pointer}
+.histrow .flow{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono';font-size:13px;flex:1;flex-wrap:wrap}
+.histrow .flow .a{font-weight:700}
+.histrow .when{color:var(--muted-2);font-size:12px}
+.vouchrow{display:flex;gap:12px;background:var(--panel);border:1px solid var(--line-soft);border-radius:12px;
+  padding:14px 16px;margin-bottom:10px}
+.vouchrow .info b{font-size:13.5px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.vouchrow .info small{color:var(--muted-2);font-size:11px}
+.vouchrow .info p{color:var(--muted);font-size:13.5px;margin-top:6px}
+.listfeed{padding-bottom:80px}
+
+/* ---- messages ---- */
+.msgbtn{position:relative}
+.msgbtn .badge{position:absolute;top:-5px;right:-5px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;
+  min-width:18px;height:18px;border-radius:99px;display:grid;place-items:center;padding:0 4px;font-family:'JetBrains Mono'}
+.msgWrap{display:grid;grid-template-columns:300px 1fr;gap:16px;height:calc(100vh - 70px - 48px);min-height:520px;margin:24px 0 40px}
+@media(max-width:760px){.msgWrap{grid-template-columns:1fr;height:calc(100vh - 70px - 24px)}
+  .msgWrap.thread-open .convo-list{display:none}.msgWrap:not(.thread-open) .thread-pane{display:none}}
+.convo-list{background:var(--panel);border:1px solid var(--line-soft);border-radius:16px;overflow-y:auto;padding:8px}
+.convo-list .ch{padding:14px 14px 10px;font-family:'Bricolage Grotesque';font-weight:800;font-size:18px}
+.convo{display:flex;gap:11px;align-items:center;padding:11px 12px;border-radius:11px;cursor:pointer;transition:.14s}
+.convo:hover{background:var(--panel-2)}.convo.on{background:var(--panel-2);outline:1px solid var(--line)}
+.convo .info{min-width:0;flex:1}
+.convo .info b{font-size:13.5px;display:flex;align-items:center;gap:5px}
+.convo .info small{display:block;font-size:12px;color:var(--muted-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.convo .t{font-size:10.5px;color:var(--muted-2);flex:none;font-family:'JetBrains Mono'}
+.no-convos{padding:30px 16px;text-align:center;color:var(--muted-2);font-size:13px;line-height:1.6}
+.thread-pane{background:var(--panel);border:1px solid var(--line-soft);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.thread-head{display:flex;align-items:center;gap:11px;padding:13px 16px;border-bottom:1px solid var(--line-soft)}
+.thread-head .back{display:none;background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;padding:0 4px}
+@media(max-width:760px){.thread-head .back{display:block}}
+.thread-head .av{cursor:pointer}
+.thread-head b{font-size:14.5px;display:flex;align-items:center;gap:6px}
+.thread-head small{font-size:11.5px;color:var(--muted-2)}
+.thread-body{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:74%;padding:9px 13px;border-radius:14px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.bubble .meta{font-size:10px;color:var(--muted-2);margin-top:4px}
+.bubble.them{align-self:flex-start;background:var(--panel-2);border:1px solid var(--line-soft);border-bottom-left-radius:4px}
+.bubble.me{align-self:flex-end;background:rgba(198,244,50,.13);border:1px solid rgba(198,244,50,.28);border-bottom-right-radius:4px}
+.thread-empty{margin:auto;text-align:center;color:var(--muted-2);padding:40px}
+.thread-empty b{display:block;font-family:'Bricolage Grotesque';font-size:18px;color:var(--muted);margin-bottom:6px}
+.composer{border-top:1px solid var(--line-soft);padding:12px 14px}
+.composer .row{display:flex;gap:10px;align-items:flex-end}
+.composer textarea{flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;color:var(--text);
+  font-family:'Sora';font-size:13.5px;padding:11px 13px;outline:none;resize:none;height:44px;max-height:120px}
+.composer textarea:focus{border-color:var(--muted-2)}
+.linkwarn{display:none;color:#ffb3b3;font-size:12px;margin-bottom:9px;align-items:center;gap:8px;
+  background:rgba(255,93,93,.08);border:1px solid rgba(255,93,93,.24);border-radius:9px;padding:9px 11px;line-height:1.4}
+.linkwarn.show{display:flex}
+.safenote{font-size:11px;color:var(--muted-2);margin-top:9px;display:flex;align-items:center;gap:6px}
+
+/* ---- verification / moderation ---- */
+.statuspill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:'JetBrains Mono';font-weight:700;padding:4px 9px;border-radius:99px}
+.st-pending{background:rgba(244,166,35,.14);color:#f4a623;border:1px solid rgba(244,166,35,.4)}
+.st-verified{background:rgba(79,208,122,.12);color:var(--good)}
+.modbtn .badge{background:var(--csskins);color:#1a1205}
+.dropzone{border:1.5px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;
+  transition:.16s;color:var(--muted-2);font-size:13px;background:var(--panel-2)}
+.dropzone:hover{border-color:var(--muted-2);color:var(--muted)}
+.dropzone.has{border-style:solid;border-color:var(--good);padding:10px}
+.dropzone img{max-width:100%;max-height:180px;border-radius:8px;display:block;margin:0 auto}
+.evhint{font-size:11px;color:var(--muted-2);margin-top:7px}
+.modhead{font-family:'Bricolage Grotesque';font-weight:800;font-size:26px;letter-spacing:-.02em;margin:24px 0 4px}
+.modsub{color:var(--muted);font-size:14px;margin-bottom:24px;max-width:62ch}
+.modcard{background:linear-gradient(180deg,var(--panel),var(--panel-2));border:1px solid var(--line-soft);
+  border-radius:14px;padding:18px;margin-bottom:16px}
+.modcard .top{display:flex;align-items:center;gap:11px;margin-bottom:6px;flex-wrap:wrap}
+.modcard .top .who{display:flex;align-items:center;gap:9px;cursor:pointer}
+.modcard .top .who b{font-size:14px;display:flex;align-items:center;gap:5px}
+.modcard .flow{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono';font-size:13px;flex-wrap:wrap;margin:8px 0}
+.modcard .flow .a{font-weight:700}
+.modcard .ev{background:var(--bg);border:1px solid var(--line-soft);border-radius:10px;padding:12px;margin:12px 0}
+.modcard .ev img{max-width:100%;max-height:340px;border-radius:8px;display:block}
+.modcard .ev .noimg{color:var(--muted-2);font-size:13px;text-align:center;padding:26px 0;border:1px dashed var(--line);border-radius:8px}
+.modcard .ev .evnote{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.5}
+.modcard .acts{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.btn-good{background:var(--good);color:#06250f}.btn-good:hover{filter:brightness(1.08)}
+.btn-bad{background:transparent;border:1px solid rgba(255,93,93,.4);color:var(--danger)}.btn-bad:hover{background:rgba(255,93,93,.1)}
+
+/* ---- modals ---- */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(6,7,9,.66);backdrop-filter:blur(6px);
+  display:none;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.overlay.show{display:flex;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:18px;width:100%;max-width:560px;
+  padding:26px;animation:pop .25s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+.modal h2{font-family:'Bricolage Grotesque';font-weight:800;font-size:24px;letter-spacing:-.02em}
+.modal .sub{color:var(--muted);font-size:13px;margin:4px 0 22px}
+.field{margin-bottom:18px}
+.field>label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);margin-bottom:9px}
+.curpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.curopt{border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:10px 6px;cursor:pointer;
+  text-align:center;transition:.16s;font-size:11px;color:var(--muted)}
+.curopt .glyph{margin:0 auto 6px}.curopt:hover{color:var(--text)}
+.curopt.on{border-color:transparent;color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.two{grid-template-columns:1fr}.curpick{grid-template-columns:repeat(2,1fr)}}
+.modal-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;align-items:center}
+.tos{font-size:11.5px;color:var(--muted-2);background:rgba(255,93,93,.06);border:1px solid rgba(255,93,93,.18);
+  border-radius:9px;padding:10px 12px;margin:6px 0 18px;line-height:1.5}
+.err{color:var(--danger);font-size:12px;margin-right:auto;display:none}
+footer{border-top:1px solid var(--line-soft);padding:26px 0;color:var(--muted-2);font-size:12px;line-height:1.7}
+footer b{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<!-- ================= AUTH ================= -->
+<div class="authView" id="authView">
+  <div class="auth-brand">
+    <div class="logo"><span class="mark">◈</span><div>CROSS<span>VAULT</span><small>cross-game trade ads</small></div></div>
+    <div>
+      <h1>One board.<br>Every <em>currency</em>.</h1>
+      <p class="lede">Robux, Rocket League Credits, CS skins and V-Bucks — list what you have, find who wants it, and trade direct.</p>
+      <div class="deco">
+        <div class="gcard"><span class="glyph" style="background:#00c46a1f;color:#00c46a;border:1px solid #00c46a55">R$</span><small>Robux</small></div>
+        <div class="gcard"><span class="glyph" style="background:#3a9bff1f;color:#3a9bff;border:1px solid #3a9bff55">RL</span><small>RL Credits</small></div>
+        <div class="gcard"><span class="glyph" style="background:#f4a6231f;color:#f4a623;border:1px solid #f4a62355">CS</span><small>CS Skins</small></div>
+        <div class="gcard"><span class="glyph" style="background:#a081ff1f;color:#a081ff;border:1px solid #a081ff55">V</span><small>V-Bucks</small></div>
+      </div>
+    </div>
+    <p class="ethos">No escrow. No fees. No enforced rates. CROSSVAULT connects traders — always use a trusted middleman and never go first.</p>
+  </div>
+
+  <div class="auth-formwrap">
+    <div class="auth-card">
+      <div class="h" id="authTitle">Welcome back</div>
+      <div class="sub" id="authSub">Log in to post trades and manage your profile.</div>
+      <div class="auth-tabs">
+        <button data-tab="login" class="on">Log in</button>
+        <button data-tab="signup">Sign up</button>
+      </div>
+
+      <div id="loginPane">
+        <div class="fld"><label>Username</label><input class="txt" id="li_user" placeholder="your username" autocomplete="off"></div>
+        <div class="fld"><label>Password</label><input class="txt" id="li_pass" type="password" placeholder="••••••••"></div>
+        <div class="formerr" id="li_err"></div>
+        <button class="btn btn-primary btn-block" id="li_btn">Log in</button>
+        <p class="hint">Demo accounts — user <code>voidtrader</code> · pass <code>demo</code><br>(also: slicemaster, octane_o7, fadeking)<br>Moderator: <code>pokelon</code> · pass <code>demo</code></p>
+      </div>
+
+      <div id="signupPane" class="hidden">
+        <div class="fld"><label>Username</label><input class="txt" id="su_user" placeholder="pick a handle" autocomplete="off"></div>
+        <div class="fld"><label>Display name</label><input class="txt" id="su_name" placeholder="shown on your profile"></div>
+        <div class="two">
+          <div class="fld"><label>Password</label><input class="txt" id="su_pass" type="password" placeholder="••••••••"></div>
+          <div class="fld"><label>Confirm</label><input class="txt" id="su_pass2" type="password" placeholder="••••••••"></div>
+        </div>
+        <div class="formerr" id="su_err"></div>
+        <button class="btn btn-primary btn-block" id="su_btn">Create account</button>
+        <p class="hint">Demo only — accounts are stored locally in your browser and are <b>not</b> secure.</p>
+      </div>
+
+      <div class="ordiv">or</div>
+      <div id="gbtnWrap"><div id="gbtn"></div><div class="gnote" id="gnote"></div></div>
+
+      <button class="guestlink" id="guestBtn">Browse as guest →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= HEADER ================= -->
+<header id="appHeader" class="hidden">
+  <div class="wrap bar">
+    <div class="logo" id="homeLogo"><span class="mark">◈</span><div>CROSS<span>VAULT</span><small>cross-game trade ads</small></div></div>
+    <div class="spacer"></div>
+    <button class="btn btn-ghost msgbtn modbtn hidden" id="modBtn" title="Moderator queue">🛡 Mod queue<span class="badge hidden" id="modBadge">0</span></button>
+    <button class="btn btn-ghost msgbtn hidden" id="msgsBtn" title="Messages">✉ Messages<span class="badge hidden" id="msgBadge">0</span></button>
+    <button class="btn btn-ghost" id="postBtn">＋ Post a trade</button>
+    <div id="headerAuth"></div>
+  </div>
+</header>
+
+<!-- ================= BOARD ================= -->
+<main class="wrap hidden" id="boardView">
+  <section class="hero">
+    <h1>Trade across <em>games</em>, in one board.</h1>
+    <p>Post what you have, list what you want, and find a counterparty. Robux, Rocket League Credits, CS skins and V-Bucks — all on one open trade-ad board. No rates are enforced; you negotiate directly.</p>
+    <div class="stats">
+      <div class="stat"><div class="n" id="statOpen">—</div><div class="l">open trades</div></div>
+      <div class="stat"><div class="n">4</div><div class="l">currencies</div></div>
+      <div class="stat"><div class="n">0%</div><div class="l">platform fee</div></div>
+    </div>
+  </section>
+
+  <div class="warn">
+    <div class="ico">!</div>
+    <div>
+      <b>This is a listing board — not an escrow service.</b>
+      <p>CROSSVAULT never holds funds, items or accounts, and cannot reverse a trade. Cross-trading may also break the terms of service of the games involved. Use a trusted middleman, verify the other party, and never go first. Most "free" cross-trades that ask you to pay/gift first are scams — especially ones targeting younger players.</p>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="searchrow">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+        <input type="text" id="search" placeholder="Search by trader, item or note…">
+      </div>
+      <select class="sortsel" id="sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+    </div>
+    <div class="filtergrid">
+      <div class="filterbox"><div class="head">They are offering</div><div class="chips" id="offerChips"></div></div>
+      <div class="filterbox"><div class="head">They want in return</div><div class="chips" id="wantChips"></div></div>
+    </div>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <footer>
+    <p><b>CROSSVAULT</b> is a demo trade-ad board. Accounts, listings and trade history are stored locally in your browser for this demo and are not sent to a live server.</p>
+    <p>Reminder: trading some virtual currencies off-platform may violate the relevant game's terms of service, and CROSSVAULT does not facilitate real-money payment, escrow, or dispute resolution. Trade at your own risk.</p>
+  </footer>
+</main>
+
+<!-- ================= PROFILE ================= -->
+<main class="wrap hidden" id="profileView">
+  <button class="backlink" id="pfBack">← Back to board</button>
+  <div class="pf-band" id="pfBand"></div>
+  <div class="pf-stats" id="pfStats"></div>
+  <div class="pf-tabs" id="pfTabs">
+    <button data-p="active" class="on">Active listings</button>
+    <button data-p="history">Trade history</button>
+    <button data-p="vouches">Vouches</button>
+  </div>
+  <div class="listfeed">
+    <div class="grid" id="pfActive"></div>
+    <div id="pfHistory" class="hidden"></div>
+    <div id="pfVouches" class="hidden"></div>
+  </div>
+</main>
+
+<!-- ================= MESSAGES ================= -->
+<main class="wrap hidden" id="messagesView">
+  <div class="msgWrap" id="msgWrap">
+    <div class="convo-list" id="convoList"></div>
+    <div class="thread-pane" id="threadPane"></div>
+  </div>
+</main>
+
+<!-- ================= MOD QUEUE ================= -->
+<main class="wrap hidden" id="modqueueView">
+  <div class="modhead">Moderator queue</div>
+  <div class="modsub">Review submitted evidence and approve completed trades. Approving grants the trader their reputation; rejecting returns their listing to the board.</div>
+  <div id="modList" style="padding-bottom:80px"></div>
+</main>
+
+<!-- ============ POST MODAL ============ -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2>Post a trade ad</h2>
+    <p class="sub">Describe both sides. Amounts can be a number (e.g. 1500) or a description (e.g. "AK-47 Redline FT").</p>
+    <div class="field"><label>You are offering</label><div class="curpick" id="pickOffer"></div>
+      <input class="txt" id="offerAmt" placeholder="Amount or item — e.g. 5,000" style="margin-top:10px"></div>
+    <div class="field"><label>You want in return</label><div class="curpick" id="pickWant"></div>
+      <input class="txt" id="wantAmt" placeholder="Amount or item — e.g. 800" style="margin-top:10px"></div>
+    <div class="field"><label>Note (optional)</label><textarea class="txt" id="note" placeholder="Middleman only, can add a little, etc."></textarea></div>
+    <div class="tos">By posting you confirm you understand this is an unmoderated listing board with no escrow, that you will not go first without a trusted middleman, and that cross-trading may breach a game's terms of service.</div>
+    <div class="modal-foot"><span class="err" id="err">Pick both currencies and fill in the amounts.</span>
+      <button class="btn btn-ghost" id="cancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="submitBtn">Post trade</button></div>
+  </div>
+</div>
+
+<!-- ============ EDIT PROFILE MODAL ============ -->
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <h2>Edit profile</h2>
+    <p class="sub">Update how other traders see you.</p>
+    <div class="field"><label>Display name</label><input class="txt" id="ed_name"></div>
+    <div class="field"><label>Bio</label><textarea class="txt" id="ed_bio" placeholder="Tell traders what you deal in…"></textarea></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" id="ed_cancel">Cancel</button>
+      <button class="btn btn-primary" id="ed_save">Save changes</button></div>
+  </div>
+</div>
+
+<!-- ============ COMPLETE TRADE MODAL ============ -->
+<div class="overlay" id="doneOverlay">
+  <div class="modal">
+    <h2>Submit trade for verification</h2>
+    <p class="sub">Upload evidence of the completed trade. A moderator reviews it before it counts toward your reputation.</p>
+    <div class="field"><label>Who did you trade with?</label><input class="txt" id="dn_with" placeholder="their username"></div>
+    <div class="field"><label>How did it go?</label>
+      <div class="curpick" style="grid-template-columns:1fr 1fr">
+        <div class="curopt on" id="dn_up" data-r="up">👍 Smooth</div>
+        <div class="curopt" id="dn_down" data-r="down">👎 Problem</div>
+      </div></div>
+    <div class="field"><label>Evidence screenshot (required)</label>
+      <div class="dropzone" id="dn_drop">📎 Click to upload a screenshot of the completed trade
+        <div class="evhint">Chat logs, item transfer, middleman confirmation, etc.</div></div>
+      <input type="file" id="dn_file" accept="image/*" hidden></div>
+    <div class="field"><label>Note for the moderator (optional)</label><textarea class="txt" id="dn_note" placeholder="Anything that helps verify the trade…"></textarea></div>
+    <div class="modal-foot"><span class="err" id="dn_err">Add a screenshot as evidence first.</span>
+      <button class="btn btn-ghost" id="dn_cancel">Cancel</button>
+      <button class="btn btn-primary" id="dn_save">Submit for review</button></div>
+  </div>
+</div>
+
+<script>
+/* ===================== DATA ===================== */
+const CUR = {
+  robux:    {name:'Robux',                 game:'Roblox',         glyph:'R$', color:'#00c46a'},
+  rlcredits:{name:'Rocket League Credits', game:'Rocket League',  glyph:'RL', color:'#3a9bff'},
+  csskins:  {name:'CS Skins',              game:'Counter-Strike', glyph:'CS', color:'#f4a623'},
+  vbucks:   {name:'V-Bucks',               game:'Fortnite',       glyph:'V',  color:'#a081ff'},
+};
+const KEYS = Object.keys(CUR);
+const DAY = 86400000;
+
+const SEED_USERS = {
+  voidtrader:{pass:'demo',name:'Void',bio:'Long-term cross-trader. Middleman only, proof of funds always ready.',verified:true,joined:Date.now()-DAY*760,rep:142},
+  slicemaster:{pass:'demo',name:'Slice',bio:'Knife & glove specialist. Sapphire / ruby gems are my thing.',verified:true,joined:Date.now()-DAY*920,rep:308},
+  arc_fn:{pass:'demo',name:'Arc',bio:'Fortnite mains welcome. Quick V-Bucks deals.',verified:false,joined:Date.now()-DAY*210,rep:21},
+  octane_o7:{pass:'demo',name:'Octane',bio:'RL credits, fast and fair. Vouches on profile.',verified:true,joined:Date.now()-DAY*640,rep:97},
+  pinewood:{pass:'demo',name:'Pinewood',bio:'New here, always happy to use a middleman.',verified:false,joined:Date.now()-DAY*95,rep:4},
+  fadeking:{pass:'demo',name:'Fade King',bio:'Fades only. Screenshots & float on request.',verified:true,joined:Date.now()-DAY*1050,rep:211},
+  pokelon:{pass:'demo',name:'Pokelon',bio:'CrossVault moderator. I review trade evidence and approve completed trades.',verified:true,joined:Date.now()-DAY*500,rep:0,mod:true},
+};
+const SEED_ADS = [
+  {user:'voidtrader',offer:'robux',offerAmt:'25,000',want:'csskins',wantAmt:'AWP | Asiimov (FT)',note:'Have proof of funds. MM only, I add nothing.',t:Date.now()-1000*60*7},
+  {user:'slicemaster',offer:'csskins',offerAmt:'★ Karambit Doppler',want:'vbucks',wantAmt:'13,500',note:'Sapphire, blue gem. V-Bucks gift cards only.',t:Date.now()-1000*60*41},
+  {user:'arc_fn',offer:'vbucks',offerAmt:'5,000',want:'rlcredits',wantAmt:'4,000',note:'',t:Date.now()-1000*60*95},
+  {user:'octane_o7',offer:'rlcredits',offerAmt:'10,000',want:'robux',wantAmt:'18,000',note:'Long time trader, vouches on profile.',t:Date.now()-1000*60*60*3},
+  {user:'pinewood',offer:'robux',offerAmt:'8,000',want:'vbucks',wantAmt:'2,800',note:'First time, happy to use a middleman.',t:Date.now()-1000*60*60*5},
+  {user:'fadeking',offer:'csskins',offerAmt:'Glock Fade (FN)',want:'robux',wantAmt:'40,000',note:'100% fade, screenshots ready.',t:Date.now()-1000*60*60*9},
+];
+const SEED_HISTORY = [
+  {id:5001,user:'voidtrader',with:'octane_o7',gaveCur:'robux',gaveAmt:'30,000',gotCur:'rlcredits',gotAmt:'16,000',t:Date.now()-DAY*3,rating:'up',status:'verified'},
+  {id:5002,user:'voidtrader',with:'fadeking',gaveCur:'csskins',gaveAmt:'AWP Wildfire',gotCur:'robux',gotAmt:'52,000',t:Date.now()-DAY*9,rating:'up',status:'verified'},
+  {id:5003,user:'voidtrader',with:'arc_fn',gaveCur:'vbucks',gaveAmt:'9,000',gotCur:'robux',gotAmt:'25,000',t:Date.now()-DAY*22,rating:'up',status:'verified'},
+  {id:5004,user:'octane_o7',with:'voidtrader',gaveCur:'rlcredits',gaveAmt:'16,000',gotCur:'robux',gotAmt:'30,000',t:Date.now()-DAY*3,rating:'up',status:'verified'},
+  {id:5005,user:'slicemaster',with:'arc_fn',gaveCur:'csskins',gaveAmt:'★ Bayonet Doppler',gotCur:'vbucks',gotAmt:'18,000',t:Date.now()-DAY*5,rating:'up',status:'verified'},
+  {id:5006,user:'fadeking',with:'voidtrader',gaveCur:'robux',gaveAmt:'52,000',gotCur:'csskins',gotAmt:'AWP Wildfire',t:Date.now()-DAY*9,rating:'up',status:'verified'},
+  {id:5007,user:'arc_fn',with:'pinewood',gaveCur:'vbucks',gaveAmt:'3,000',gotCur:'robux',gotAmt:'8,500',t:Date.now()-1000*60*60*4,rating:'up',status:'pending',evidence:{img:null,note:'Used MM "bluefox", screenshots are in the MM server. Both sides confirmed receipt.'},ad:{user:'arc_fn',offer:'vbucks',offerAmt:'3,000',want:'robux',wantAmt:'8,500',note:'',t:Date.now()-1000*60*60*6}},
+];
+const SEED_VOUCHES = [
+  {forUser:'voidtrader',from:'octane_o7',text:'Smooth trade, used MM, no issues. Would trade again any day.',t:Date.now()-DAY*3},
+  {forUser:'voidtrader',from:'fadeking',text:'Fast and trustworthy, sent exactly on time.',t:Date.now()-DAY*9},
+  {forUser:'slicemaster',from:'arc_fn',text:'Legit knife, exactly as described. Top trader.',t:Date.now()-DAY*5},
+  {forUser:'octane_o7',from:'voidtrader',text:'Reliable RL trader, vouch from me.',t:Date.now()-DAY*3},
+  {forUser:'fadeking',from:'voidtrader',text:'Real fades, no funny business. Recommended.',t:Date.now()-DAY*9},
+];
+const SEED_MSGS = [
+  {id:1,from:'octane_o7',to:'voidtrader',text:'Hey, still got the 25k Robux listing up?',t:Date.now()-DAY*1-3600000*2},
+  {id:2,from:'voidtrader',to:'octane_o7',text:'Yeah still here. You got the RL credits ready?',t:Date.now()-DAY*1-3600000*1.5},
+  {id:3,from:'octane_o7',to:'voidtrader',text:"Ready when you are. Let's grab a middleman from the vouched list.",t:Date.now()-DAY*1-3600000},
+  {id:4,from:'voidtrader',to:'octane_o7',text:'Perfect. Ping me once you have one and we go.',t:Date.now()-DAY*1},
+  {id:5,from:'fadeking',to:'voidtrader',text:'Float on the Wildfire was 0.04, sending screenshots in MM.',t:Date.now()-DAY*9-3600000},
+  {id:6,from:'voidtrader',to:'fadeking',text:'Looks clean. MM only, I never go first.',t:Date.now()-DAY*9},
+];
+
+let ads=[], users={}, history=[], vouches=[], messages=[], session=null, guest=false;
+let fOffer='any', fWant='any', fSearch='', fSort='new';
+let pickOffer=null, pickWant=null, doneAdId=null, doneRating='up', viewing=null, openWith=null;
+
+/* ===================== STORAGE ===================== */
+/* Server-backed persistence. All data lives in Netlify Blobs and is reached
+   through the /api function; the browser only holds a short-lived cache that
+   it re-pulls after every change. The server is the source of truth. */
+async function api(action, data){
+  const r = await fetch('/api', {
+    method:'POST', credentials:'same-origin',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ action, ...(data||{}) })
+  });
+  let j = null; try{ j = await r.json(); }catch(e){}
+  if(!r.ok) throw new Error((j && j.error) || ('Request failed ('+r.status+')'));
+  return j || {};
+}
+// Pull the whole working set from the server into the in-memory caches.
+async function refresh(){
+  const s = await api('state');
+  session  = s.me ? s.me.username : (guest ? session : null);
+  users    = s.users || {};
+  if(s.me) users[s.me.username] = { ...(users[s.me.username]||{}), ...s.me };
+  ads      = s.ads || [];
+  history  = s.history || [];
+  vouches  = s.vouches || [];
+  messages = s.messages || [];
+}
+function saveAll(){ /* no-op: server is authoritative; mutations go through api() + refresh() */ }
+
+/* ===================== HELPERS ===================== */
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ago(t){const m=Math.floor((Date.now()-t)/60000);if(m<1)return'just now';if(m<60)return m+'m ago';
+  const h=Math.floor(m/60);if(h<24)return h+'h ago';return Math.floor(h/24)+'d ago';}
+function dateStr(t){return new Date(t).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'});}
+function avColor(name){let h=0;for(const c of (name||'?'))h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 68% 60%)`;}
+function uname(u){return users[u]?.name||u;}
+function glyph(key){const c=CUR[key];return`<span class="glyph" style="background:${c.color}1f;color:${c.color};border:1px solid ${c.color}55">${c.glyph}</span>`;}
+
+/* ===================== ROUTING ===================== */
+function show(el,on){document.getElementById(el).classList.toggle('hidden',!on);}
+function setRoute(r){
+  show('authView',r==='auth');
+  show('appHeader',r!=='auth');
+  show('boardView',r==='board');
+  show('profileView',r==='profile');
+  show('messagesView',r==='messages');
+  show('modqueueView',r==='modqueue');
+  window.scrollTo(0,0);
+}
+function renderHeaderAuth(){
+  const el=document.getElementById('headerAuth');
+  document.getElementById('msgsBtn').classList.toggle('hidden',!session);
+  updateMsgBadge();
+  updateModBadge();
+  if(session){
+    const u=users[session];
+    el.innerHTML=`<div class="userchip" id="meChip">
+      <span class="av" style="background:${avColor(session)}">${esc((u.name||session)[0]).toUpperCase()}</span>
+      <b>${esc(u.name||session)}</b></div>`;
+    document.getElementById('meChip').onclick=()=>openProfile(session);
+  }else{
+    el.innerHTML=`<button class="btn btn-primary" id="loginNav">Log in</button>`;
+    document.getElementById('loginNav').onclick=()=>setRoute('auth');
+  }
+}
+
+/* ===================== AUTH ===================== */
+document.querySelectorAll('.auth-tabs button').forEach(b=>b.onclick=()=>{
+  const t=b.dataset.tab;
+  document.querySelectorAll('.auth-tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  show('loginPane',t==='login'); show('signupPane',t==='signup');
+  document.getElementById('authTitle').textContent = t==='login'?'Welcome back':'Create your account';
+  document.getElementById('authSub').textContent = t==='login'
+    ? 'Log in to post trades and manage your profile.'
+    : 'Sign up to start posting trade ads and build a reputation.';
+});
+function fail(id,msg){const e=document.getElementById(id);e.textContent=msg;e.style.display='block';}
+document.getElementById('li_btn').onclick=async ()=>{
+  const u=document.getElementById('li_user').value.trim().toLowerCase();
+  const p=document.getElementById('li_pass').value;
+  if(!u||!p) return fail('li_err','Enter your username and password.');
+  try{ await api('login',{username:u,password:p}); guest=false; await refresh(); enterApp(); }
+  catch(e){ fail('li_err', e.message); }
+};
+document.getElementById('su_btn').onclick=async ()=>{
+  const u=document.getElementById('su_user').value.trim().toLowerCase();
+  const name=document.getElementById('su_name').value.trim();
+  const p=document.getElementById('su_pass').value, p2=document.getElementById('su_pass2').value;
+  if(!u||!p) return fail('su_err','Username and password are required.');
+  if(!/^[a-z0-9_]{3,20}$/.test(u)) return fail('su_err','Username: 3–20 chars, letters/numbers/underscore.');
+  if(p.length<4) return fail('su_err','Password must be at least 4 characters.');
+  if(p!==p2) return fail('su_err','Passwords do not match.');
+  try{ await api('signup',{username:u,name,password:p}); guest=false; await refresh(); enterApp(); }
+  catch(e){ fail('su_err', e.message); }
+};
+document.getElementById('guestBtn').onclick=async ()=>{ guest=true; try{ await refresh(); }catch(e){} enterApp(); };
+
+/* ---- Sign in with Google (verified server-side) ---- */
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.async=true; s.defer=true; s.onload=res; s.onerror=()=>rej(new Error('script')); document.head.appendChild(s); }); }
+async function onGoogle(resp){
+  if(!resp || !resp.credential) return;
+  try{ await api('google',{ credential: resp.credential }); guest=false; await refresh(); enterApp(); }
+  catch(e){ fail('li_err', e.message); }
+}
+async function initGoogle(){
+  const wrap=document.getElementById('gbtnWrap'), note=document.getElementById('gnote');
+  let cid='';
+  try{ const cfg=await api('config'); cid=cfg.googleClientId||''; }catch(e){}
+  if(!cid){
+    // Not configured yet — show a helpful, honest fallback instead of a dead button.
+    document.getElementById('gbtn').innerHTML=
+      `<button class="gfb" id="gfb"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.26 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38z"/></svg>Continue with Google</button>`;
+    document.getElementById('gfb').onclick=()=>alert(
+      'To enable "Sign in with Google":\n\n'+
+      '1. In Google Cloud Console, create an OAuth 2.0 Client ID (type: Web application).\n'+
+      '2. Add your site URL as an Authorized JavaScript origin (e.g. https://yoursite.netlify.app and http://localhost:8888 for local dev).\n'+
+      '3. In Netlify → Site settings → Environment variables, set GOOGLE_CLIENT_ID to that Client ID.\n'+
+      '4. Redeploy. The real Google button will then appear here.');
+    note.innerHTML='Set <code>GOOGLE_CLIENT_ID</code> in your Netlify environment variables to turn this on.';
+    return;
+  }
+  try{
+    await loadScript('https://accounts.google.com/gsi/client');
+    if(!window.google || !google.accounts || !google.accounts.id) throw new Error('gsi');
+    google.accounts.id.initialize({ client_id: cid, callback: onGoogle });
+    google.accounts.id.renderButton(document.getElementById('gbtn'),
+      { theme:'filled_black', size:'large', shape:'pill', text:'continue_with', logo_alignment:'left', width:330 });
+  }catch(e){
+    note.textContent='Google sign-in could not load (network blocked?). You can still use a username and password.';
+  }
+}
+
+async function logout(){
+  try{ await api('logout'); }catch(e){}
+  session=null; guest=false; openWith=null;
+  document.getElementById('li_user').value=''; document.getElementById('li_pass').value='';
+  document.getElementById('li_err').style.display='none';
+  try{ await refresh(); }catch(e){}
+  renderHeaderAuth(); setRoute('auth');
+}
+
+function enterApp(){renderHeaderAuth();renderFilters();renderGrid();setRoute('board');}
+
+/* ===================== BOARD ===================== */
+function buildChips(el,active,cb){
+  let h=`<button class="chip ${active==='any'?'on':''}" data-k="any" ${active==='any'?'style="background:#23262e"':''}>Any</button>`;
+  for(const k of KEYS){const c=CUR[k],on=active===k;
+    h+=`<button class="chip ${on?'on':''}" data-k="${k}" ${on?`style="background:${c.color}26;border-color:${c.color}66"`:''}>
+      <span class="dot" style="background:${c.color}"></span>${c.name}</button>`;}
+  el.innerHTML=h;el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>cb(b.dataset.k));
+}
+function renderFilters(){
+  buildChips(document.getElementById('offerChips'),fOffer,k=>{fOffer=k;renderFilters();renderGrid();});
+  buildChips(document.getElementById('wantChips'),fWant,k=>{fWant=k;renderFilters();renderGrid();});
+}
+function adCard(a,i,opts){
+  opts=opts||{};
+  const oc=CUR[a.offer],wc=CUR[a.want],u=users[a.user]||{};
+  const own = session && a.user===session;
+  return `<div class="card" style="--c:${oc.color};animation-delay:${Math.min(i,8)*40}ms">
+    <div class="trade">
+      <div class="leg"><div class="tag">offering</div>
+        <div class="cur">${glyph(a.offer)}<div class="meta"><b>${oc.name}</b><small>${oc.game}</small></div></div>
+        <div class="amt" style="color:${oc.color}">${esc(a.offerAmt)}</div></div>
+      <div class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+      <div class="leg"><div class="tag">wants</div>
+        <div class="cur">${glyph(a.want)}<div class="meta"><b>${wc.name}</b><small>${wc.game}</small></div></div>
+        <div class="amt" style="color:${wc.color}">${esc(a.wantAmt)}</div></div>
+    </div>
+    ${a.note?`<div class="note">“${esc(a.note)}”</div>`:''}
+    <div class="cardfoot">
+      <div class="trader" onclick="openProfile('${a.user}')">
+        <div class="av" style="background:${avColor(a.user)}">${esc((uname(a.user))[0]||'?').toUpperCase()}</div>
+        <div class="info"><b>${esc(uname(a.user))} ${u.verified?'<span class="verified" title="Verified">✔</span>':''}</b>
+          <small>${ago(a.t)}</small></div></div>
+      <div class="foot-actions">
+        ${own?`<button class="iconbtn" title="Mark completed" style="color:var(--good);border-color:rgba(79,208,122,.4)" onclick="askComplete('${a.id}')">✓</button>
+               <button class="iconbtn" title="Delete listing" onclick="removeOwn('${a.id}')">🗑</button>`
+              :`<button class="iconbtn" title="Report listing" onclick="report('${a.id}')">⚑</button>
+                <button class="contact" onclick="contact('${a.id}')">Trade</button>`}
+      </div>
+    </div></div>`;
+}
+function renderGrid(){
+  const grid=document.getElementById('grid');
+  let list=ads.slice();
+  if(fOffer!=='any')list=list.filter(a=>a.offer===fOffer);
+  if(fWant!=='any')list=list.filter(a=>a.want===fWant);
+  if(fSearch){const q=fSearch.toLowerCase();
+    list=list.filter(a=>(a.user+uname(a.user)+a.offerAmt+a.wantAmt+(a.note||'')+CUR[a.offer].name+CUR[a.want].name).toLowerCase().includes(q));}
+  list.sort((a,b)=>fSort==='new'?b.t-a.t:a.t-b.t);
+  document.getElementById('statOpen').textContent=ads.length;
+  grid.innerHTML=list.length?list.map((a,i)=>adCard(a,i)).join('')
+    :`<div class="empty"><b>No trades match.</b>Try clearing a filter or post the first one yourself.</div>`;
+}
+
+window.report=async function(id){
+  if(!session){ alert('Log in to report a listing.'); setRoute('auth'); return; }
+  if(!confirm('Report this listing as a scam or rule-break? It will be hidden for review.')) return;
+  try{ await api('report',{id}); }catch(e){ alert(e.message); return; }
+  await refresh(); renderGrid(); if(viewing)renderProfile(viewing);
+};
+window.contact=function(id){const a=ads.find(x=>x.id===id);if(!a)return;
+  if(!session){alert('Log in to message this trader.');setRoute('auth');return;}
+  if(a.user===session){alert("That's your own listing.");return;}
+  openChat(a.user);};
+window.removeOwn=async function(id){
+  if(!confirm('Delete this listing?')) return;
+  try{ await api('deleteAd',{id}); }catch(e){ alert(e.message); return; }
+  await refresh(); renderGrid(); if(viewing)renderProfile(viewing);
+};
+
+/* ===================== PROFILE ===================== */
+window.openProfile=function(u){viewing=u;renderProfile(u);setRoute('profile');};
+function renderProfile(u){
+  const rec=users[u]||{name:u,bio:'',verified:false,joined:Date.now(),rep:0};
+  const own=session===u;
+  const active=ads.filter(a=>a.user===u);
+  const hist=history.filter(h=>h.user===u);
+  const verified=hist.filter(h=>h.status!=='pending');
+  const pending=hist.filter(h=>h.status==='pending');
+  const histSorted=hist.slice().sort((a,b)=>(a.status==='pending'?1:0)!==(b.status==='pending'?1:0)?(b.status==='pending'?1:-1):b.t-a.t);
+  const vlist=vouches.filter(v=>v.forUser===u).sort((a,b)=>b.t-a.t);
+
+  document.getElementById('pfBand').innerHTML=`
+    <div class="pf-av" style="background:${avColor(u)}">${esc((rec.name||u)[0]).toUpperCase()}</div>
+    <div class="pf-id">
+      <h2>${esc(rec.name||u)} ${rec.verified?'<span class="verified" title="Verified">✔</span>':''}
+        <span class="repbadge">▲ ${rec.rep||0} rep</span></h2>
+      <div class="handle">@${esc(u)}</div>
+      <div class="bio">${esc(rec.bio)|| '<span style="color:var(--muted-2)">No bio yet.</span>'}</div>
+    </div>
+    <div class="pf-actions">
+      ${own?`<button class="btn btn-ghost" id="pfEdit">Edit profile</button>
+             <button class="btn btn-ghost" id="pfLogout">Log out</button>`
+            :`<button class="btn btn-primary" id="pfMsg">✉ Message</button>
+              <button class="btn btn-ghost" id="pfVouch" ${session?'':'disabled style="opacity:.5;cursor:not-allowed"'}>＋ Vouch</button>`}
+    </div>`;
+
+  document.getElementById('pfStats').innerHTML=`
+    <div class="tile"><div class="n">${active.length}</div><div class="l">Active listings</div></div>
+    <div class="tile"><div class="n">${verified.length}${pending.length?` <span style="font-size:13px;color:#f4a623">+${pending.length}</span>`:''}</div><div class="l">Completed${pending.length?' · '+pending.length+' pending':''}</div></div>
+    <div class="tile"><div class="n">${vlist.length}</div><div class="l">Vouches</div></div>
+    <div class="tile"><div class="n" style="font-size:15px;padding-top:5px">${dateStr(rec.joined)}</div><div class="l">Member since</div></div>`;
+
+  // active
+  document.getElementById('pfActive').innerHTML = active.length
+    ? active.sort((a,b)=>b.t-a.t).map((a,i)=>adCard(a,i)).join('')
+    : `<div class="empty"><b>No active listings.</b>${own?'Post a trade from the board.':''}</div>`;
+
+  // history
+  document.getElementById('pfHistory').innerHTML = histSorted.length ? histSorted.map(h=>{
+    const status = h.status==='pending'
+      ? `<span class="statuspill st-pending">⏳ Pending</span>`
+      : `<span class="statuspill st-verified">✔ Verified</span>`;
+    const rate = h.status==='pending' ? '' :
+      `<span class="pill" style="background:${h.rating==='up'?'rgba(79,208,122,.12)':'rgba(255,93,93,.12)'};color:${h.rating==='up'?'var(--good)':'var(--danger)'}">${h.rating==='up'?'👍 smooth':'👎 issue'}</span>`;
+    return `<div class="histrow">
+      <div class="who" onclick="openProfile('${h.with}')">
+        <div class="av" style="background:${avColor(h.with)}">${esc((uname(h.with))[0]||'?').toUpperCase()}</div>
+        <span style="font-size:13.5px">${esc(uname(h.with))}</span></div>
+      <div class="flow">
+        ${glyph(h.gaveCur)}<span class="a" style="color:${CUR[h.gaveCur].color}">${esc(h.gaveAmt)}</span>
+        <span style="color:var(--muted-2)">→</span>
+        ${glyph(h.gotCur)}<span class="a" style="color:${CUR[h.gotCur].color}">${esc(h.gotAmt)}</span></div>
+      ${status}${rate}
+      <span class="when">${dateStr(h.t)}</span>
+    </div>`;
+  }).join('') : `<div class="empty"><b>No completed trades yet.</b></div>`;
+
+  // vouches
+  document.getElementById('pfVouches').innerHTML = vlist.length ? vlist.map(v=>`
+    <div class="vouchrow">
+      <div class="av" style="background:${avColor(v.from)}">${esc((uname(v.from))[0]||'?').toUpperCase()}</div>
+      <div class="info">
+        <b onclick="openProfile('${v.from}')">${esc(uname(v.from))} ${users[v.from]?.verified?'<span class="verified">✔</span>':''}</b>
+        <small>${dateStr(v.t)}</small>
+        <p>“${esc(v.text)}”</p></div>
+    </div>`).join('') : `<div class="empty"><b>No vouches yet.</b></div>`;
+
+  // reset tabs to active
+  document.querySelectorAll('#pfTabs button').forEach(b=>b.classList.toggle('on',b.dataset.p==='active'));
+  show('pfActive',true);show('pfHistory',false);show('pfVouches',false);
+
+  if(own){
+    document.getElementById('pfEdit').onclick=openEdit;
+    document.getElementById('pfLogout').onclick=logout;
+  }else{
+    const mb=document.getElementById('pfMsg'); if(mb) mb.onclick=()=>openChat(u);
+    if(session){const vb=document.getElementById('pfVouch'); if(vb) vb.onclick=()=>doVouch(u);}
+  }
+}
+document.querySelectorAll('#pfTabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#pfTabs button').forEach(x=>x.classList.toggle('on',x===b));
+  show('pfActive',b.dataset.p==='active');show('pfHistory',b.dataset.p==='history');show('pfVouches',b.dataset.p==='vouches');
+});
+async function doVouch(u){
+  const text=prompt(`Leave a vouch for ${uname(u)} (only do this for trades you actually completed):`);
+  if(!text||!text.trim())return;
+  try{ await api('vouch',{forUser:u,text:text.trim()}); }catch(e){ alert(e.message); return; }
+  await refresh(); renderProfile(u);
+}
+
+/* ===================== MESSAGING ===================== */
+// Strong client-side link blocker. Catches protocols, www, bare/obfuscated
+// domains, markdown links and IPs. NOTE: not foolproof against letter-by-letter
+// obfuscation — a real deployment needs server-side filtering + moderation too.
+function containsLink(raw){
+  if(!raw) return false;
+  // strip zero-width / soft-hyphen tricks (e.g. exa\u200Bmple.com)
+  const t = raw.replace(/[\u200B-\u200D\uFEFF\u00AD\u2060]/g,'');
+  if(/(?:https?|ftp|ftps|file|data|javascript|mailto):/i.test(t)) return true;   // protocols
+  if(/\bwww\.[a-z0-9-]/i.test(t)) return true;                                    // www.
+  if(/\[[^\]]*\]\([^)]*\)/.test(t)) return true;                                  // markdown [x](y)
+  if(/\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b/.test(t)) return true;               // IPv4
+  const tld='(?:com|net|org|io|gg|co|me|tv|app|dev|xyz|info|biz|link|site|online|store|shop|club|fun|live|win|vip|pro|top|click|page|ru|uk|us|de|fr|es|it|nl|pl|br|ca|au|jp|kr|cn|tr|ir|in|to|ly|sh|cc|gl|gd|be|tk|ml|ga|cf|nu|st|im|ws|li|fm|am|gy)';
+  if(new RegExp('\\b[a-z0-9][a-z0-9-]+\\.'+tld+'\\b','i').test(t)) return true;    // bare domain.tld
+  if(new RegExp('[a-z0-9][a-z0-9-]+\\s*[\\(\\[\\{]?\\s*(?:dot|d0t|\\.|,)\\s*[\\)\\]\\}]?\\s*'+tld+'\\b','i').test(t)) return true; // "site dot com"
+  if(/\bdiscord\s*(?:\.|dot)?\s*gg\b/i.test(t)) return true;                      // discord gg
+  return false;
+}
+
+const BLOCK_B64 = ["YWNyb3RvbW9waGlsaWE=","YW5hbA==","YW5pbGluZ3Vz","YW51cw==","YXBlc2hpdA==","YXNzbXVuY2g=","YXV0b2Vyb3RpYw==","YmFiZWxhbmQ=","YmFuZ2Jyb3M=","YmFuZ2J1cw==","YmFyZWJhY2s=","YmFyZW5ha2Vk","YmFzdGFyZG8=","YmFzdGluYWRv","YmJ3","YmRzbQ==","YmVhbmVy","YmVhbmVycw==","YmVhc3RpYWxpdHk=","YmVzdGlhbGl0eQ==","YmltYm9z","YmlyZGxvY2s=","Ymxvd2pvYg==","Ymx1bXBraW4=","Ym9uZGFnZQ==","Ym9uZXI=","YnVra2FrZQ==","YnVsbGR5a2U=","YnVsbHNoaXQ=","YnVuZ2hvbGU=","YnVzdHk=","YnV0dGNoZWVrcw==","YnV0dGhvbGU=","Y2FtZ2lybA==","Y2Ftc2x1dA==","Y2Ftd2hvcmU=","Y2FycGV0bXVuY2hlcg==","Y2lhbGlz","Y2lyY2xlamVyaw==","Y2xpdA==","Y2xpdG9yaXM=","Y2x1c3RlcmZ1Y2s=","Y29wcm9sYWduaWE=","Y29wcm9waGlsaWE=","Y29ybmhvbGU=","Y29vbg==","Y29vbnM=","Y3JlYW1waWU=","Y3Vt","Y3VtbWluZw==","Y3Vtc2hvdA==","Y3Vtc2hvdHM=","Y3VubmlsaW5ndXM=","Y3VudA==","ZGFya2ll","ZGF0ZXJhcGU=","ZGVlcHRocm9hdA==","ZGVuZHJvcGhpbGlh","ZGlsZG8=","ZGluZ2xlYmVycnk=","ZGluZ2xlYmVycmllcw==","ZG9nZ2llc3R5bGU=","ZG9nZ3lzdHlsZQ==","ZG9sY2V0dA==","ZG9taW5hdGlvbg==","ZG9taW5hdHJpeA==","ZG9tbWVz","ZHZkYQ==","ZWNjaGk=","ZWphY3VsYXRpb24=","ZXJvdGlj","ZXJvdGlzbQ==","ZXNjb3J0","ZXVudWNo","ZmFn","ZmFnZ290","ZmVjYWw=","ZmVsY2g=","ZmVsbGF0aW8=","ZmVsdGNo","ZmVtZG9t","ZmlnZ2luZw==","ZmluZ2VyYmFuZw==","ZmluZ2VyaW5n","ZmlzdGluZw==","Zm9vdGpvYg==","ZnJvdHRpbmc=","ZnVja3RhcmRz","ZnVkZ2VwYWNrZXI=","ZnV0YW5hcmk=","Z2FuZ2Jhbmc=","Z2VuaXRhbHM=","Z29hdGN4","Z29hdHNl","Z29ra3Vu","Z29vZHBvb3A=","Z29yZWdhc20=","Z3JvcGU=","Z3Vybw==","aGFuZGpvYg==","aGFyZGNvcmU=","aGVudGFp","aG9tb2Vyb3RpYw==","aG9ua2V5","aG9va2Vy","aG9ybnk=","aHVtcGluZw==","aW5jZXN0","aW50ZXJjb3Vyc2U=","amFpbGJhaXQ=","amlnYWJvbw==","amlnZ2Fib28=","amlnZ2VyYm9v","aml6eg==","anVnZ3M=","a2lrZQ==","a2luYmFrdQ==","a2lua3N0ZXI=","a2lua3k=","a25vYmJpbmc=","bGl2ZXNleA==","bG9saXRh","bG92ZW1ha2luZw==","bWFzdHVyYmF0ZQ==","bWFzdHVyYmF0aW5n","bWFzdHVyYmF0aW9u","bWlsZg==","bW9uZw==","bXVmZmRpdmluZw==","bmFtYmxh","bmF3YXNoaQ==","bmVncm8=","bmVvbmF6aQ==","bmlnZ2E=","bmlnZ2Vy","bmltcGhvbWFuaWE=","bmlwcGxl","bmlwcGxlcw==","bnNmdw==","bnVkZQ==","bnVkaXR5","bnV0dGVu","bnltcGhv","bnltcGhvbWFuaWE=","b2N0b3B1c3N5","b21vcmFzaGk=","b3JnYXNt","b3JneQ==","cGFlZG9waGlsZQ==","cGFraQ==","cGFudGllcw==","cGFudHk=","cGVkb2JlYXI=","cGVkb3BoaWxl","cGVnZ2luZw==","cGVuaXM=","cGlrZXk=","cGlzc3BpZw==","cGxheWJveQ==","cG9ueXBsYXk=","cG9vZg==","cG9vbg==","cG9vbnRhbmc=","cHVuYW55","cG9vcGNodXRl","cG9ybg==","cG9ybm8=","cG9ybm9ncmFwaHk=","cHRoYw==","cHViZXM=","cHVzc3k=","cXVlYWY=","cXVlZWY=","cXVpbQ==","cmFnaGVhZA==","cmFwZQ==","cmFwaW5n","cmFwaXN0","cmVjdHVt","cmltam9i","cmltbWluZw==","c2FkaXNt","c2FudG9ydW0=","c2NhdA==","c2NobG9uZw==","c2Npc3NvcmluZw==","c2VtZW4=","c2V4","c2V4Y2Ft","c2V4bw==","c2V4eQ==","c2V4dWFs","c2V4dWFsbHk=","c2V4dWFsaXR5","c2hlbWFsZQ==","c2hpYmFyaQ==","c2hpdGJsaW1w","c2hvdGE=","c2hyaW1waW5n","c2tlZXQ=","c2xhbnRleWU=","c2x1dA==","c211dA==","c25hdGNo","c25vd2JhbGxpbmc=","c29kb21pemU=","c29kb215","c3Bhc3RpYw==","c3BpYw==","c3Bsb29nZQ==","c3Bvb2dl","c3B1bms=","c3RyYXBvbg==","c3RyYXBwYWRv","c3dhc3Rpa2E=","c3dpbmdlcg==","dGhyZWVzb21l","dGhyb2F0aW5n","dGh1bWJ6aWxsYQ==","dGl0dHk=","dG9wbGVzcw==","dG9zc2Vy","dG93ZWxoZWFk","dHJhbm55","dHJpYmFkaXNt","dHViZ2lybA==","dHVzaHk=","dHdpbms=","dHdpbmtpZQ==","dW5kcmVzc2luZw==","dXBza2lydA==","dXJvcGhpbGlh","dmFnaW5h","dmlhZ3Jh","dmlicmF0b3I=","dm9yYXJlcGhpbGlh","dm95ZXVy","dm95ZXVyd2Vi","dm95dWVy","dnVsdmE=","d2Fuaw==","d2V0YmFjaw==","d2hvcmU=","d29ybGRzZXg=","eHh4","eWFvaQ==","eWlmZnk=","em9vcGhpbGlh"];
+
+/* ---- chat moderation (light): block slurs/hate, allow ordinary swearing ----
+   Blocklist terms come from a maintained open-source dataset and are stored
+   base64-encoded above (BLOCK_B64) so the source isn't a plaintext slur list.
+   Common swear words are allowlisted below so cursing still works. */
+const SWEAR_OK = new Set(['fuck','fucks','fucking','fucked','fucker','fuckin','motherfucker','shit','shits','shitty','shitting','shite','ass','asshole','asses','jackass','dumbass','badass','damn','damnit','dammit','goddamn','hell','crap','crappy','piss','pissed','pissing','bitch','bitches','bitching','bastard','bastards','dick','dickhead','dicks','cock','cocks','prick','pricks','bollocks','bugger','wanker','arse','arsehole','twat','tit','tits','titties','boob','boobs','bloody','sod','git','knob','knobhead','douche','douchebag','wtf','stfu','screw','screwed','suck','sucks','sucker','idiot','moron','stupid','dumb','butt','fart','crud','frick','freaking','frickin','heck','darn']);
+let BLOCKED = []; // populated from BLOCK_B64 at boot
+const LEET = {'4':'a','@':'a','3':'e','1':'i','!':'i','0':'o','5':'s','$':'s','7':'t','+':'t','8':'b','9':'g','2':'z'};
+const LEET_RE = new RegExp('['+Object.keys(LEET).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('')+']','g');
+function deleet(w){ return w.replace(LEET_RE,c=>LEET[c]||c); }
+function normWord(w){
+  w=(w||'').toLowerCase();
+  w=w.replace(/[\u0300-\u036f\u200B-\u200D\uFEFF\u00AD\u2060]/g,''); // combining + zero-width
+  w=deleet(w);
+  w=w.replace(/[^a-z]/g,'');        // drop punctuation inside a token (f.a.g -> fag)
+  w=w.replace(/(.)\1{2,}/g,'$1');   // collapse 3+ repeats (n!ggger -> niger handled below)
+  return w;
+}
+function matchTerm(tk){
+  if(!tk || SWEAR_OK.has(tk)) return false;
+  for(const b of BLOCKED){
+    if(tk===b) return true;
+    if(b.length>=4 && tk.startsWith(b) && tk.length<=b.length+3) return true; // plural/suffix
+  }
+  return false;
+}
+function hasSlur(raw){
+  if(!raw) return false;
+  // 1) per-word pass — handles leetspeak, repeats, punctuation inside a word
+  for(const t of raw.split(/[^\p{L}\p{N}@$!+]+/u)){ if(matchTerm(normWord(t))) return true; }
+  // 2) letter-spacing evasion — join runs of single chars ("n i g g e r")
+  let run='';
+  const flush=()=>{ if(run.length>=4){ for(const b of BLOCKED){ if(b.length>=4 && run.includes(b)) return true; } } run=''; return false; };
+  for(const t of raw.split(/\s+/)){
+    const c=normWord(t);
+    if(c.length===1){ run+=c; }
+    else { if(flush()) return true; }
+  }
+  if(flush()) return true;
+  return false;
+}
+
+
+function myConvos(){
+  const map={};
+  messages.forEach(m=>{
+    if(m.from!==session && m.to!==session) return;
+    const other = m.from===session ? m.to : m.from;
+    if(!map[other] || m.t>map[other].t) map[other]=m;
+  });
+  return Object.entries(map).map(([other,last])=>({other,last})).sort((a,b)=>b.last.t-a.last.t);
+}
+function updateMsgBadge(){
+  const b=document.getElementById('msgBadge'); if(!b) return;
+  const n = session ? myConvos().length : 0;
+  b.textContent=n; b.classList.toggle('hidden', n===0);
+}
+function renderConvoList(){
+  const convos=myConvos();
+  let h=`<div class="ch">Messages</div>`;
+  if(!convos.length){
+    h+=`<div class="no-convos">No conversations yet.<br>Hit <b>Trade</b> on a listing or <b>Message</b> on a profile to start one.</div>`;
+  }else{
+    h+=convos.map(c=>{
+      const u=users[c.other]||{};
+      const prev=(c.last.from===session?'You: ':'')+c.last.text;
+      return `<div class="convo ${c.other===openWith?'on':''}" onclick="openChat('${c.other}')">
+        <div class="av" style="background:${avColor(c.other)}">${esc((uname(c.other))[0]||'?').toUpperCase()}</div>
+        <div class="info"><b>${esc(uname(c.other))} ${u.verified?'<span class="verified">✔</span>':''}</b>
+          <small>${esc(prev)}</small></div>
+        <span class="t">${ago(c.last.t)}</span></div>`;
+    }).join('');
+  }
+  document.getElementById('convoList').innerHTML=h;
+}
+function renderThread(){
+  const pane=document.getElementById('threadPane');
+  if(!openWith){ pane.innerHTML=`<div class="thread-empty"><b>Your messages</b>Pick a conversation to read it.</div>`; return; }
+  const u=users[openWith]||{};
+  const thread=messages.filter(m=>(m.from===session&&m.to===openWith)||(m.from===openWith&&m.to===session)).sort((a,b)=>a.t-b.t);
+  pane.innerHTML=`
+    <div class="thread-head">
+      <button class="back" onclick="closeThread()">←</button>
+      <div class="av" style="background:${avColor(openWith)}" onclick="openProfile('${openWith}')">${esc((uname(openWith))[0]||'?').toUpperCase()}</div>
+      <div><b>${esc(uname(openWith))} ${u.verified?'<span class="verified">✔</span>':''}</b><small>@${esc(openWith)}</small></div>
+    </div>
+    <div class="thread-body" id="threadBody">
+      ${thread.length?thread.map(m=>`<div class="bubble ${m.from===session?'me':'them'}">${esc(m.text)}<div class="meta">${ago(m.t)}</div></div>`).join('')
+        :'<div class="thread-empty"><b>No messages yet</b>Say hello — links are blocked here.</div>'}
+    </div>
+    <div class="composer">
+      <div class="linkwarn" id="linkwarn">⛔ Links can't be sent here. Sharing URLs or contact links is blocked to protect traders from phishing scams.</div>
+      <div class="linkwarn" id="modwarn">🚫 That looks like a slur or hate term. Swearing's fine here — hate speech isn't.</div>
+      <div class="row">
+        <textarea id="msgInput" placeholder="Message ${esc(uname(openWith))}…"></textarea>
+        <button class="btn btn-primary" id="sendBtn">Send</button>
+      </div>
+      <div class="safenote">🔒 No links or slurs · never "go first" — always use a vouched middleman.</div>
+    </div>`;
+  const body=document.getElementById('threadBody'); body.scrollTop=body.scrollHeight;
+  const input=document.getElementById('msgInput');
+  input.oninput=()=>{
+    document.getElementById('linkwarn').classList.toggle('show',containsLink(input.value));
+    document.getElementById('modwarn').classList.toggle('show',hasSlur(input.value));
+    input.style.height='44px'; input.style.height=Math.min(input.scrollHeight,120)+'px';
+  };
+  input.onkeydown=e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendMsg(); } };
+  document.getElementById('sendBtn').onclick=sendMsg;
+  input.focus();
+}
+async function sendMsg(){
+  const input=document.getElementById('msgInput');
+  const text=input.value.trim(); if(!text) return;
+  if(containsLink(text)){ document.getElementById('linkwarn').classList.add('show'); return; }  // client pre-check (UX)
+  if(hasSlur(text)){ document.getElementById('modwarn').classList.add('show'); return; }        // client pre-check (UX)
+  input.value=''; input.style.height='44px';
+  try{ await api('sendMessage',{to:openWith,text}); }
+  catch(e){
+    if(/link/i.test(e.message)) document.getElementById('linkwarn').classList.add('show');
+    else if(/blocked|slur/i.test(e.message)) document.getElementById('modwarn').classList.add('show');
+    else alert(e.message);
+    input.value=text; return;
+  }
+  await refresh(); renderConvoList(); renderThread(); updateMsgBadge();
+}
+window.openChat=function(other){
+  if(!session){ alert('Log in to message traders.'); setRoute('auth'); return; }
+  if(other===session) return;
+  openWith=other;
+  document.getElementById('msgWrap').classList.add('thread-open');
+  renderConvoList(); renderThread(); setRoute('messages');
+};
+window.closeThread=function(){
+  openWith=null;
+  document.getElementById('msgWrap').classList.remove('thread-open');
+  renderConvoList(); renderThread();
+};
+function openMessages(){
+  if(!session){ setRoute('auth'); return; }
+  openWith=null;
+  document.getElementById('msgWrap').classList.remove('thread-open');
+  renderConvoList(); renderThread(); setRoute('messages');
+}
+
+/* ===================== POST MODAL ===================== */
+const overlay=document.getElementById('overlay');
+function buildPicker(el,which){
+  el.innerHTML=KEYS.map(k=>`<div class="curopt" data-k="${k}">${glyph(k)}<div>${CUR[k].name}</div></div>`).join('');
+  el.querySelectorAll('.curopt').forEach(o=>o.onclick=()=>{
+    el.querySelectorAll('.curopt').forEach(x=>{x.classList.remove('on');x.style.background='';x.style.borderColor='';});
+    o.classList.add('on');const c=CUR[o.dataset.k];o.style.background=c.color+'1f';o.style.borderColor=c.color+'66';
+    if(which==='offer')pickOffer=o.dataset.k;else pickWant=o.dataset.k;});
+}
+document.getElementById('postBtn').onclick=()=>{
+  if(!session){alert('Log in to post a trade.');setRoute('auth');return;}
+  overlay.classList.add('show');
+};
+document.getElementById('cancelBtn').onclick=()=>overlay.classList.remove('show');
+overlay.onclick=e=>{if(e.target===overlay)overlay.classList.remove('show');};
+document.getElementById('submitBtn').onclick=async ()=>{
+  const offerAmt=document.getElementById('offerAmt').value.trim();
+  const wantAmt=document.getElementById('wantAmt').value.trim();
+  if(!pickOffer||!pickWant||!offerAmt||!wantAmt){document.getElementById('err').textContent='Pick both currencies and fill in the amounts.';document.getElementById('err').style.display='block';return;}
+  try{ await api('postAd',{offer:pickOffer,offerAmt,want:pickWant,wantAmt,note:document.getElementById('note').value.trim()}); }
+  catch(e){ document.getElementById('err').textContent=e.message; document.getElementById('err').style.display='block'; return; }
+  await refresh(); renderGrid();
+  ['offerAmt','wantAmt','note'].forEach(i=>document.getElementById(i).value='');
+  pickOffer=pickWant=null;buildPicker(document.getElementById('pickOffer'),'offer');buildPicker(document.getElementById('pickWant'),'want');
+  document.getElementById('err').style.display='none';overlay.classList.remove('show');
+};
+
+/* ===================== EDIT PROFILE ===================== */
+const editOverlay=document.getElementById('editOverlay');
+function openEdit(){const u=users[session];document.getElementById('ed_name').value=u.name||'';
+  document.getElementById('ed_bio').value=u.bio||'';editOverlay.classList.add('show');}
+document.getElementById('ed_cancel').onclick=()=>editOverlay.classList.remove('show');
+editOverlay.onclick=e=>{if(e.target===editOverlay)editOverlay.classList.remove('show');};
+document.getElementById('ed_save').onclick=async ()=>{
+  try{ await api('editProfile',{name:document.getElementById('ed_name').value.trim(),bio:document.getElementById('ed_bio').value.trim()}); }
+  catch(e){ alert(e.message); return; }
+  await refresh(); editOverlay.classList.remove('show'); renderHeaderAuth(); renderProfile(session); renderGrid();
+};
+
+/* ===================== COMPLETE TRADE ===================== */
+const doneOverlay=document.getElementById('doneOverlay');
+let doneImg=null; // data URL of uploaded evidence
+const dnDrop=document.getElementById('dn_drop'), dnFile=document.getElementById('dn_file');
+const DROP_DEFAULT='📎 Click to upload a screenshot of the completed trade<div class="evhint">Chat logs, item transfer, middleman confirmation, etc.</div>';
+dnDrop.onclick=()=>dnFile.click();
+dnFile.onchange=e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  if(!f.type.startsWith('image/')){ alert('Please upload an image screenshot.'); return; }
+  resizeImage(f,900,0.72).then(url=>{ doneImg=url;
+    dnDrop.classList.add('has');
+    dnDrop.innerHTML=`<img src="${url}" alt="evidence preview"><div class="evhint">Click to change screenshot</div>`;
+    document.getElementById('dn_err').style.display='none';
+  }).catch(()=>alert('Could not read that image.'));
+};
+function resizeImage(file,maxDim,quality){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>{ const img=new Image(); img.onload=()=>{
+      const scale=Math.min(1,maxDim/Math.max(img.width,img.height));
+      const c=document.createElement('canvas'); c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      res(c.toDataURL('image/jpeg',quality));
+    }; img.onerror=rej; img.src=r.result; };
+    r.onerror=rej; r.readAsDataURL(file);
+  });
+}
+window.askComplete=function(id){doneAdId=id;doneRating='up';doneImg=null;
+  document.getElementById('dn_with').value='';
+  document.getElementById('dn_note').value='';
+  document.getElementById('dn_err').style.display='none';
+  dnDrop.classList.remove('has'); dnDrop.innerHTML=DROP_DEFAULT; dnFile.value='';
+  document.getElementById('dn_up').classList.add('on');document.getElementById('dn_down').classList.remove('on');
+  doneOverlay.classList.add('show');};
+document.getElementById('dn_up').onclick=()=>{doneRating='up';document.getElementById('dn_up').classList.add('on');document.getElementById('dn_down').classList.remove('on');};
+document.getElementById('dn_down').onclick=()=>{doneRating='down';document.getElementById('dn_down').classList.add('on');document.getElementById('dn_up').classList.remove('on');};
+document.getElementById('dn_cancel').onclick=()=>doneOverlay.classList.remove('show');
+doneOverlay.onclick=e=>{if(e.target===doneOverlay)doneOverlay.classList.remove('show');};
+document.getElementById('dn_save').onclick=async ()=>{
+  const a=ads.find(x=>x.id===doneAdId);if(!a)return;
+  const note=document.getElementById('dn_note').value.trim();
+  const err=document.getElementById('dn_err');
+  if(!doneImg){ err.textContent='Add a screenshot as evidence first.'; err.style.display='block'; return; }
+  if(hasSlur(note)){ err.textContent='Please remove slurs from the note.'; err.style.display='block'; return; }
+  const w=document.getElementById('dn_with').value.trim().toLowerCase()||'unknown';
+  try{ await api('submitTrade',{adId:doneAdId, with:w, rating:doneRating, img:doneImg, note}); }
+  catch(e){ err.textContent=e.message; err.style.display='block'; return; }
+  await refresh(); doneOverlay.classList.remove('show'); renderGrid(); updateModBadge();
+  if(viewing)renderProfile(viewing);
+  alert('Submitted! Your trade is pending moderator verification — rep is granted once a moderator approves it.');
+};
+
+/* ===================== MODERATOR QUEUE ===================== */
+function isMod(){ return !!(session && users[session] && users[session].mod); }   // server enforces this too
+function pendingItems(){ return history.filter(h=>h.status==='pending').sort((a,b)=>a.t-b.t); }
+function updateModBadge(){
+  const btn=document.getElementById('modBtn'), b=document.getElementById('modBadge');
+  if(!btn) return;
+  btn.classList.toggle('hidden',!isMod());
+  if(isMod()){ const n=pendingItems().length; b.textContent=n; b.classList.toggle('hidden',n===0); }
+}
+async function openModQueue(){ if(!isMod()) return; await loadModQueue(); setRoute('modqueue'); }
+async function loadModQueue(){
+  let items=[];
+  try{ const r=await api('modQueue'); items=r.items||[]; }catch(e){ items=[]; }
+  renderModQueue(items);
+}
+function renderModQueue(items){
+  const el=document.getElementById('modList');
+  if(!items.length){ el.innerHTML=`<div class="empty"><b>Queue is clear.</b>No trades are awaiting verification.</div>`; return; }
+  el.innerHTML=items.map(h=>{
+    const ev=h.evidence||{};
+    return `<div class="modcard">
+      <div class="top">
+        <div class="who" onclick="openProfile('${h.user}')">
+          <div class="av" style="background:${avColor(h.user)}">${esc((uname(h.user))[0]||'?').toUpperCase()}</div>
+          <b>${esc(uname(h.user))} ${users[h.user]?.verified?'<span class="verified">✔</span>':''}</b></div>
+        <span style="color:var(--muted-2);font-size:13px">traded with</span>
+        <div class="who" onclick="openProfile('${h.with}')">
+          <div class="av" style="background:${avColor(h.with)}">${esc((uname(h.with))[0]||'?').toUpperCase()}</div>
+          <b>${esc(uname(h.with))}</b></div>
+        <span class="statuspill st-pending" style="margin-left:auto">⏳ Pending</span>
+      </div>
+      <div class="flow">
+        ${glyph(h.gaveCur)}<span class="a" style="color:${CUR[h.gaveCur].color}">${esc(h.gaveAmt)}</span>
+        <span style="color:var(--muted-2)">→</span>
+        ${glyph(h.gotCur)}<span class="a" style="color:${CUR[h.gotCur].color}">${esc(h.gotAmt)}</span>
+        <span class="when" style="margin-left:8px">${ago(h.t)}</span>
+        <span class="pill" style="margin-left:6px;background:${h.rating==='up'?'rgba(79,208,122,.12)':'rgba(255,93,93,.12)'};color:${h.rating==='up'?'var(--good)':'var(--danger)'}">${h.rating==='up'?'👍 smooth':'👎 issue'}</span>
+      </div>
+      <div class="ev">
+        ${ev.img?`<img src="${ev.img}" alt="evidence">`:`<div class="noimg">No screenshot attached</div>`}
+        ${ev.note?`<div class="evnote"><b>Note:</b> ${esc(ev.note)}</div>`:''}
+      </div>
+      <div class="acts">
+        <button class="btn btn-bad" onclick="modReject('${h.id}')">Reject</button>
+        <button class="btn btn-good" onclick="modApprove('${h.id}')">Approve · grant rep</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+window.modApprove=async function(id){
+  if(!isMod()) return;
+  try{ await api('modApprove',{id}); }catch(e){ alert(e.message); return; }
+  await refresh(); await loadModQueue(); updateModBadge();
+};
+window.modReject=async function(id){
+  if(!isMod()) return;
+  if(!confirm('Reject this submission? No rep is granted and the listing returns to the board.')) return;
+  try{ await api('modReject',{id}); }catch(e){ alert(e.message); return; }
+  await refresh(); await loadModQueue(); updateModBadge(); renderGrid();
+};
+
+/* ===================== NAV ===================== */
+document.getElementById('homeLogo').onclick=()=>setRoute('board');
+document.getElementById('modBtn').onclick=openModQueue;
+document.getElementById('msgsBtn').onclick=openMessages;
+document.getElementById('pfBack').onclick=()=>setRoute('board');
+document.getElementById('search').oninput=e=>{fSearch=e.target.value;renderGrid();};
+document.getElementById('sort').onchange=e=>{fSort=e.target.value;renderGrid();};
+
+/* ===================== BOOT ===================== */
+(async function(){
+  BLOCKED = BLOCK_B64.map(b=>{ try{ return atob(b); }catch(e){ return ''; } }).filter(Boolean);
+  buildPicker(document.getElementById('pickOffer'),'offer');
+  buildPicker(document.getElementById('pickWant'),'want');
+  try{
+    await refresh();              // pulls ads + public users + (if logged in) my session/messages
+  }catch(e){
+    document.getElementById('li_err').textContent='Could not reach the server. Is the site deployed with Functions enabled?';
+    document.getElementById('li_err').style.display='block';
+  }
+  if(session){ enterApp(); } else { setRoute('auth'); }
+  initGoogle();   // sets up the Google button (or a helpful fallback)
+})();
+</script>
+</body>
+</html>
